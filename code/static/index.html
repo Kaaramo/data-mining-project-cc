@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripAdvisor Nationality Scraper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    mono: ['"JetBrains Mono"', 'monospace'],
+                },
+            }
+        }
+    }
+    </script>
+    <style>
+        :root {
+            --bg: #09090B;
+            --bg-raised: #111113;
+            --bg-card: #18181B;
+            --border: #27272A;
+            --border-subtle: #1E1E21;
+            --text-primary: #FAFAFA;
+            --text-secondary: #A1A1AA;
+            --text-muted: #52525B;
+            --accent: #34D399;
+            --accent-dim: rgba(52, 211, 153, 0.08);
+            --accent-glow: rgba(52, 211, 153, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text-secondary); font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+
+        /* Card system */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-interactive:hover {
+            border-color: var(--border);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 24px var(--accent-glow); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+        .btn-ghost:hover { border-color: var(--text-muted); color: var(--text-primary); }
+        .btn-ghost.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+        /* Inputs */
+        .input-field {
+            background: var(--bg-raised);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .input-field:focus { border-color: var(--accent); }
+
+        /* Range slider */
+        input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--border); outline: none; cursor: pointer; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; transition: transform 0.15s; }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer; }
+
+        /* Stagger animation */
+        .stagger { opacity: 0; animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .stagger:nth-child(1) { animation-delay: 0.05s; }
+        .stagger:nth-child(2) { animation-delay: 0.1s; }
+        .stagger:nth-child(3) { animation-delay: 0.15s; }
+        .stagger:nth-child(4) { animation-delay: 0.2s; }
+        .stagger:nth-child(5) { animation-delay: 0.25s; }
+        .stagger:nth-child(6) { animation-delay: 0.3s; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Table */
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .data-table thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); }
+        .data-table tbody td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--border-subtle); }
+        .data-table tbody tr { transition: background 0.15s; }
+        .data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Badge */
+        .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .badge-accent { background: var(--accent-dim); color: var(--accent); }
+
+        /* Stat card number */
+        .stat-number { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 2rem; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1; }
+
+        /* Progress bar thin */
+        .progress-thin { height: 3px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; }
+        .progress-thin-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Pill nav */
+        .pill { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; color: var(--text-muted); }
+        .pill:hover { color: var(--text-secondary); }
+        .pill.active { background: var(--accent-dim); color: var(--accent); }
+
+        /* Ambient glow */
+        .ambient { position: fixed; top: -200px; right: -200px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, var(--accent-glow), transparent 70%); pointer-events: none; z-index: 0; }
+    </style>
+</head>
+
+<body class="font-display" x-data="app()" x-init="init()">
+    <div class="ambient"></div>
+
+    <!-- Sidebar -->
+    <nav class="fixed left-0 top-0 h-full w-[220px] flex flex-col py-5 px-3 z-50 border-r" style="border-color: var(--border-subtle); background: var(--bg);">
+        <!-- Icon only -->
+        <div class="px-3 mb-7">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: var(--accent);">
+                <i data-lucide="utensils" class="w-4 h-4" style="color: var(--bg); stroke-width: 2;"></i>
+            </div>
+        </div>
+
+        <!-- Nav items -->
+        <div class="flex-1 space-y-0.5">
+            <template x-for="item in nav" :key="item.id">
+                <button @click="navigate(item.id)" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-all duration-200 relative"
+                    :style="page === item.id ?
+                        'color: var(--text-primary); background: rgba(255,255,255,0.04);' :
+                        'color: var(--text-muted);'"
+                    @mouseenter="$el.style.color = page !== item.id ? 'var(--text-secondary)' : 'var(--text-primary)'"
+                    @mouseleave="$el.style.color = page !== item.id ? 'var(--text-muted)' : 'var(--text-primary)'">
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-r-full transition-all duration-200"
+                        :style="page === item.id ? 'height: 16px; background: var(--accent);' : 'height: 0; background: transparent;'"></div>
+                    <i :data-lucide="item.icon" class="w-[17px] h-[17px]" style="stroke-width: 1.8;"></i>
+                    <span class="font-medium" x-text="item.label"></span>
+                </button>
+            </template>
+        </div>
+
+    </nav>
+
+    <!-- Main -->
+    <main class="ml-[220px] min-h-screen relative z-10">
+
+        <!-- ==================== HOME ==================== -->
+        <section x-show="page === 'home'" x-transition.opacity class="px-10 py-10">
+            <div class="max-w-[1100px] mx-auto space-y-10">
+
+                <!-- Header -->
+                <div class="stagger">
+                    <div class="flex items-center gap-2 mb-5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-widest" style="background: var(--accent-dim); color: var(--accent);">
+                            <i data-lucide="graduation-cap" class="w-3 h-3" style="stroke-width: 2;"></i>
+                            Module Web Mining M242 — Exercice 1
+                        </span>
+                    </div>
+                    <h1 class="text-[42px] font-extrabold leading-[1.1] tracking-tight mb-3" style="color: var(--text-primary);">
+                        Nationalites des clients<br>
+                        <span style="color: var(--accent);">restaurants TripAdvisor</span>
+                    </h1>
+                    <p class="text-[15px] leading-relaxed max-w-2xl mb-5" style="color: var(--text-secondary);">
+                        Scraping automatise des profils reviewers sur 5 destinations touristiques mondiales.
+                        Identification et classement des nationalites pour orienter les strategies marketing.
+                    </p>
+                    <div class="flex items-center gap-5">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-3.5 h-3.5" style="color: var(--text-muted); stroke-width: 1.5;"></i>
+                            <span class="text-[12px]" style="color: var(--text-muted);">Prof. Imad Sassi</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="landmark" class="w-3.5 h-3.5" style="color: var(--text-muted); stroke-width: 1.5;"></i>
+                            <span class="text-[12px]" style="color: var(--text-muted);">ENSA Tetouan</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5" style="color: var(--text-muted); stroke-width: 1.5;"></i>
+                            <span class="text-[12px]" style="color: var(--text-muted);">Avril 2026</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- City cards -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.12em]" style="color: var(--text-muted);">Corpus d'etude</p>
+                        <p class="text-[11px] font-mono" style="color: var(--text-muted);">5 villes — jusqu'a 500 restaurants</p>
+                    </div>
+                    <div class="grid grid-cols-5 gap-4">
+                        <template x-for="c in cities" :key="c.name">
+                            <div class="card card-interactive p-5 cursor-pointer stagger flex flex-col gap-4"
+                                 @click="navigate('results'); selectedCity=c.name; $nextTick(() => loadRestaurants())">
+                                <div class="flex items-start justify-between">
+                                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" :style="'background:' + c.color + '15; color:' + c.color" x-text="c.code"></span>
+                                    <i data-lucide="arrow-up-right" class="w-3 h-3" style="color: var(--border); stroke-width: 2;"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[15px] font-bold leading-tight" style="color: var(--text-primary);" x-text="c.label"></p>
+                                    <p class="text-[10px] font-mono mt-1" style="color: var(--text-muted);" x-text="c.geo"></p>
+                                </div>
+                                <div class="border-t pt-3 flex gap-3" style="border-color: var(--border-subtle);">
+                                    <div>
+                                        <p class="text-[16px] font-bold font-mono leading-none" style="color: var(--text-primary);" x-text="c.restaurants > 0 ? c.restaurants : '—'"></p>
+                                        <p class="text-[9px] uppercase tracking-wide mt-1" style="color: var(--text-muted);">restos</p>
+                                    </div>
+                                    <div class="w-px" style="background: var(--border-subtle);"></div>
+                                    <div>
+                                        <p class="text-[16px] font-bold font-mono leading-none" style="color: var(--text-primary);" x-text="c.reviews > 0 ? c.reviews : '—'"></p>
+                                        <p class="text-[9px] uppercase tracking-wide mt-1" style="color: var(--text-muted);">reviews</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- KPI strip -->
+                <div class="grid grid-cols-4 gap-4" x-show="totalStats.users > 0">
+                    <template x-for="s in [
+                        { icon: 'store', label: 'Restaurants', value: totalStats.restaurants, sub: 'collectes', color: '#34D399' },
+                        { icon: 'message-square', label: 'Reviews', value: totalStats.reviews, sub: 'analysees', color: '#60A5FA' },
+                        { icon: 'users', label: 'Reviewers', value: totalStats.users, sub: 'profils uniques', color: '#C084FC' },
+                        { icon: 'flag', label: 'Couverture', value: totalStats.coverage + '%', sub: 'nationalites identif.', color: '#FBBF24' },
+                    ]" :key="s.label">
+                        <div class="card p-5 stagger">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);" x-text="s.label"></span>
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center" :style="'background:' + s.color + '12;'">
+                                    <i :data-lucide="s.icon" class="w-3.5 h-3.5" :style="'color:' + s.color" style="stroke-width: 1.8;"></i>
+                                </div>
+                            </div>
+                            <p class="stat-number mb-1" x-text="typeof s.value === 'number' ? s.value.toLocaleString() : s.value"></p>
+                            <p class="text-[11px]" style="color: var(--text-muted);" x-text="s.sub"></p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Pipeline -->
+                <div class="card p-7 stagger">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] mb-1" style="color: var(--text-muted);">Architecture technique</p>
+                            <p class="text-[13px] font-medium" style="color: var(--text-secondary);">Pipeline d'extraction et normalisation ISO</p>
+                        </div>
+                        <span class="text-[10px] font-mono px-2.5 py-1 rounded-md" style="background: var(--accent-dim); color: var(--accent);">6 etapes</span>
+                    </div>
+
+                    <!-- Flow connector -->
+                    <div class="relative">
+                        <!-- Horizontal line -->
+                        <div class="absolute top-[28px] left-[28px] right-[28px] h-px" style="background: linear-gradient(90deg, var(--accent) 0%, #3B82F6 40%, #8B5CF6 70%, #34D399 100%); opacity: 0.25;"></div>
+
+                        <div class="grid grid-cols-6 gap-3">
+                            <template x-for="(step, i) in pipeline" :key="i">
+                                <div class="flex flex-col items-center text-center gap-3">
+                                    <!-- Icon circle on the line -->
+                                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center relative z-10 flex-shrink-0"
+                                         :style="'background: var(--bg-raised); border: 1px solid ' + step.color + '30;'">
+                                        <i :data-lucide="step.icon" class="w-5 h-5" :style="'color:' + step.color" style="stroke-width: 1.5;"></i>
+                                    </div>
+                                    <!-- Step number -->
+                                    <div>
+                                        <p class="text-[12px] font-semibold leading-tight" style="color: var(--text-primary);" x-text="step.label"></p>
+                                        <p class="text-[10px] mt-0.5" style="color: var(--text-muted);" x-text="step.sub"></p>
+                                    </div>
+                                    <!-- Step index -->
+                                    <span class="text-[9px] font-mono" :style="'color:' + step.color + '; opacity: 0.6;'" x-text="'0' + (i+1)"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== SCRAPE ==================== -->
+        <section x-show="page === 'scrape'" x-transition.opacity class="px-10 py-10">
+            <div class="max-w-[680px] mx-auto space-y-6">
+
+                <!-- Header -->
+                <div class="stagger">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] mb-2" style="color: var(--text-muted);">Collecte des donnees</p>
+                    <h1 class="text-[32px] font-extrabold tracking-tight mb-2" style="color: var(--text-primary);">Lancer le scraping</h1>
+                    <p class="text-[13px]" style="color: var(--text-muted);">Selectionnez la ville cible et ajustez les parametres d'extraction selon votre budget de credits.</p>
+                </div>
+
+                <!-- City selection -->
+                <div class="card p-6 stagger">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] mb-4" style="color: var(--text-muted);">Ville cible</p>
+                    <div class="grid grid-cols-5 gap-2">
+                        <template x-for="c in cities" :key="c.name">
+                            <button @click="scrapeConfig.city = c.name"
+                                class="flex flex-col items-center gap-2 py-4 px-2 rounded-xl border transition-all duration-200"
+                                :style="scrapeConfig.city === c.name
+                                    ? 'border-color:' + c.color + '; background:' + c.color + '10;'
+                                    : 'border-color: var(--border-subtle); background: transparent;'">
+                                <span class="text-[11px] font-mono font-bold" :style="'color:' + c.color" x-text="c.code"></span>
+                                <span class="text-[12px] font-medium" :style="scrapeConfig.city === c.name ? 'color: var(--text-primary);' : 'color: var(--text-muted);'" x-text="c.label"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Adjustable parameters -->
+                <div class="card p-6 stagger">
+                    <div class="flex items-center justify-between mb-6">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.12em]" style="color: var(--text-muted);">Parametres d'extraction</p>
+                        <button @click="scrapeConfig.limit=100; scrapeConfig.reviews=30; scrapeConfig.delay=3"
+                            class="btn-ghost text-[11px] px-3 py-1.5 flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3" style="stroke-width: 2;"></i>
+                            Reset
+                        </button>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Restaurants -->
+                        <div class="rounded-xl p-4" style="background: var(--bg-raised); border: 1px solid var(--border-subtle);">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="store" class="w-4 h-4" style="color: var(--accent); stroke-width: 1.8;"></i>
+                                    <span class="text-[12px] font-semibold" style="color: var(--text-primary);">Restaurants</span>
+                                    <span class="text-[10px]" style="color: var(--text-muted);">top N de la ville</span>
+                                </div>
+                                <span class="text-[22px] font-bold font-mono" style="color: var(--accent);" x-text="scrapeConfig.limit"></span>
+                            </div>
+                            <input type="range" x-model.number="scrapeConfig.limit" min="10" max="500" step="10" class="w-full">
+                            <div class="flex justify-between mt-1">
+                                <span class="text-[9px] font-mono" style="color: var(--text-muted);">10</span>
+                                <span class="text-[9px] font-mono" style="color: var(--text-muted);">500</span>
+                            </div>
+                        </div>
+
+                        <!-- Reviews -->
+                        <div class="rounded-xl p-4" style="background: var(--bg-raised); border: 1px solid var(--border-subtle);">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="message-square" class="w-4 h-4" style="color: #60A5FA; stroke-width: 1.8;"></i>
+                                    <span class="text-[12px] font-semibold" style="color: var(--text-primary);">Reviews par restaurant</span>
+                                    <span class="text-[10px]" style="color: var(--text-muted);">cap maximum</span>
+                                </div>
+                                <span class="text-[22px] font-bold font-mono" style="color: #60A5FA;" x-text="scrapeConfig.reviews"></span>
+                            </div>
+                            <input type="range" x-model.number="scrapeConfig.reviews" min="5" max="100" step="5" class="w-full">
+                            <div class="flex justify-between mt-1">
+                                <span class="text-[9px] font-mono" style="color: var(--text-muted);">5</span>
+                                <span class="text-[9px] font-mono" style="color: var(--text-muted);">100</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Estimation + launch -->
+                <div class="card p-6 stagger">
+                    <button @click="startScrape()" :disabled="scraping"
+                        class="btn-primary w-full py-4 text-[14px] flex items-center justify-center gap-2.5"
+                        :style="scraping ? 'opacity:0.6; cursor:not-allowed;' : ''">
+                        <svg x-show="scraping" class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.3"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                        <i x-show="!scraping" data-lucide="play" class="w-4 h-4" style="stroke-width: 2;"></i>
+                        <span x-show="!scraping" x-text="'Lancer — ' + (cities.find(c=>c.name===scrapeConfig.city)?.label || '')"></span>
+                        <span x-show="scraping">Extraction en cours...</span>
+                    </button>
+                </div>
+
+                <!-- Result -->
+                <div x-show="scrapeResult" class="card p-6 fade-in">
+                    <div class="flex items-center gap-2 mb-5 pb-4 border-b" style="border-color: var(--border-subtle);">
+                        <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: var(--accent-dim);">
+                            <i data-lucide="check" class="w-4 h-4" style="color: var(--accent); stroke-width: 2.5;"></i>
+                        </div>
+                        <span class="text-[14px] font-semibold" style="color: var(--text-primary);">Extraction terminee</span>
+                        <span class="text-[11px] font-mono ml-auto" style="color: var(--text-muted);" x-text="Math.floor((scrapeResult?.duration_seconds || 0) / 60) + 'm ' + Math.round((scrapeResult?.duration_seconds || 0) % 60) + 's'"></span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-3">
+                        <template x-for="m in [
+                            { label: 'Restaurants', val: scrapeResult?.restaurants, color: '#34D399' },
+                            { label: 'Reviews', val: scrapeResult?.reviews, color: '#60A5FA' },
+                            { label: 'Reviewers', val: scrapeResult?.users, color: '#C084FC' },
+                            { label: 'Nat. identif.', val: scrapeResult?.users_identified, color: '#FBBF24' },
+                        ]" :key="m.label">
+                            <div class="rounded-xl py-4 px-3 text-center" style="background: var(--bg-raised); border: 1px solid var(--border-subtle);">
+                                <p class="text-[22px] font-bold font-mono leading-none mb-1.5" :style="'color:' + m.color" x-text="(m.val||0).toLocaleString()"></p>
+                                <p class="text-[10px]" style="color: var(--text-muted);" x-text="m.label"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== RESULTS ==================== -->
+        <section x-show="page === 'results'" x-transition.opacity class="px-10 py-10">
+            <div class="max-w-[1100px] mx-auto space-y-6">
+
+                <!-- Header -->
+                <div class="flex items-end justify-between stagger">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] mb-2" style="color: var(--text-muted);">Corpus collecte</p>
+                        <h1 class="text-[32px] font-extrabold tracking-tight" style="color: var(--text-primary);">Restaurants</h1>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <template x-for="c in cities" :key="c.name">
+                            <button @click="selectedCity = c.name; loadRestaurants()"
+                                class="pill" :class="selectedCity === c.name ? 'active' : ''"
+                                x-text="c.label"></button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Stats strip -->
+                <div class="card p-4 stagger" x-show="restaurants.length > 0">
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="store" class="w-3.5 h-3.5" style="color: var(--accent); stroke-width: 1.8;"></i>
+                            <span class="text-[12px] font-mono font-semibold" style="color: var(--text-primary);" x-text="restaurants.length"></span>
+                            <span class="text-[11px]" style="color: var(--text-muted);">restaurants</span>
+                        </div>
+                        <div class="w-px h-4" style="background: var(--border-subtle);"></div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5" style="color: #60A5FA; stroke-width: 1.8;"></i>
+                            <span class="text-[12px] font-mono font-semibold" style="color: var(--text-primary);" x-text="restaurants.reduce((s,r) => s + (r.reviews||0), 0).toLocaleString()"></span>
+                            <span class="text-[11px]" style="color: var(--text-muted);">reviews collectees</span>
+                        </div>
+                        <div class="w-px h-4" style="background: var(--border-subtle);"></div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5" style="color: #C084FC; stroke-width: 1.8;"></i>
+                            <span class="text-[12px] font-semibold" style="color: var(--text-primary);" x-text="cities.find(c=>c.name===selectedCity)?.label"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="card overflow-hidden stagger" x-show="restaurants.length > 0">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:60px">Rang</th>
+                                <th>Restaurant</th>
+                                <th style="width:80px">ID TripAdvisor</th>
+                                <th style="width:100px">Reviews</th>
+                                <th style="width:90px">Note moy.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="r in restaurants" :key="r.ta_id">
+                                <tr>
+                                    <td class="font-mono text-[12px]" style="color: var(--text-muted);" x-text="'#' + r.rank"></td>
+                                    <td style="color: var(--text-primary);" class="font-medium text-[13px]" x-text="r.name"></td>
+                                    <td class="font-mono text-[11px]" style="color: var(--text-muted);" x-text="r.ta_id"></td>
+                                    <td class="font-mono text-[12px]" style="color: var(--text-secondary);" x-text="(r.reviews||0).toLocaleString()"></td>
+                                    <td>
+                                        <span x-show="r.avg_rating" class="badge" x-text="r.avg_rating"
+                                            :style="r.avg_rating >= 4 ? 'background: var(--accent-dim); color: var(--accent);' :
+                                                    r.avg_rating >= 3 ? 'background: rgba(251,191,36,0.1); color: #FBBF24;' :
+                                                    'background: rgba(239,68,68,0.1); color: #EF4444;'"></span>
+                                        <span x-show="!r.avg_rating" class="text-[11px]" style="color: var(--text-muted);">—</span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state -->
+                <div class="card stagger" x-show="restaurants.length === 0">
+                    <div class="py-20 flex flex-col items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: var(--bg-raised); border: 1px solid var(--border-subtle);">
+                            <i data-lucide="database" class="w-5 h-5" style="color: var(--text-muted); stroke-width: 1.5;"></i>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[14px] font-medium mb-1" style="color: var(--text-secondary);">Aucune donnee disponible</p>
+                            <p class="text-[12px]" style="color: var(--text-muted);">Lancez un scraping depuis l'onglet Scraping pour collecter les restaurants.</p>
+                        </div>
+                        <button @click="navigate('scrape')" class="btn-primary px-5 py-2.5 text-[12px] flex items-center gap-1.5 mt-1">
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5" style="stroke-width: 2;"></i>
+                            Lancer le scraping
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== NATIONALITIES ==================== -->
+        <section x-show="page === 'nationalities'" x-transition.opacity class="px-10 py-10">
+            <div class="max-w-[1100px] mx-auto space-y-6">
+
+                <!-- Header -->
+                <div class="flex items-end justify-between stagger">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] mb-2" style="color: var(--text-muted);">Analyse des profils</p>
+                        <h1 class="text-[32px] font-extrabold tracking-tight" style="color: var(--text-primary);">Nationalites</h1>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button @click="natMode='city'; loadNationalities()" class="pill" :class="natMode === 'city' ? 'active' : ''">Par ville</button>
+                        <button @click="natMode='global'; loadGlobalNat()" class="pill" :class="natMode === 'global' ? 'active' : ''">Toutes villes</button>
+                        <button @click="natMode='heatmap'; loadHeatmap()" class="pill" :class="natMode === 'heatmap' ? 'active' : ''">Comparatif</button>
+                    </div>
+                </div>
+
+                <!-- City selector (mode ville) -->
+                <div x-show="natMode === 'city'" class="flex gap-1.5 stagger">
+                    <template x-for="c in cities" :key="c.name">
+                        <button @click="selectedCity = c.name; loadNationalities()"
+                            class="pill" :class="selectedCity === c.name ? 'active' : ''"
+                            x-text="c.label"></button>
+                    </template>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid gap-4 stagger" :class="natMode === 'heatmap' ? 'grid-cols-1' : 'grid-cols-2'" x-show="natData.length > 0 || natMode === 'heatmap'">
+                    <div class="card p-6" x-show="natMode !== 'heatmap'">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] mb-4" style="color: var(--text-muted);">Top 10 — Part des reviewers (%)</p>
+                        <div id="chart-bar" style="height:340px"></div>
+                    </div>
+                    <div class="card p-6" x-show="natMode !== 'heatmap'">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] mb-4" style="color: var(--text-muted);">Repartition</p>
+                        <div id="chart-pie" style="height:340px"></div>
+                    </div>
+                    <div class="card p-6" x-show="natMode === 'heatmap'">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] mb-4" style="color: var(--text-muted);">Presence par nationalite et par ville (%)</p>
+                        <div id="chart-heatmap" style="height:380px"></div>
+                    </div>
+                </div>
+
+                <!-- Ranking table -->
+                <div class="card overflow-hidden stagger" x-show="natData.length > 0">
+                    <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+                        <p class="text-[12px] font-semibold" style="color: var(--text-secondary);">Classement complet</p>
+                        <span class="text-[11px] font-mono" style="color: var(--text-muted);" x-text="natData.length + ' nationalites'"></span>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">#</th>
+                                <th>Pays</th>
+                                <th style="width:60px">Code ISO</th>
+                                <th style="width:90px">Reviewers</th>
+                                <th style="width:90px">Reviews</th>
+                                <th style="width:160px">Part</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="n in natData" :key="n.rank">
+                                <tr>
+                                    <td class="font-mono text-[12px]" style="color: var(--text-muted);" x-text="n.rank"></td>
+                                    <td style="color: var(--text-primary);" class="font-medium text-[13px]" x-text="n.country_name"></td>
+                                    <td><span class="badge badge-accent" x-text="n.country_iso"></span></td>
+                                    <td class="font-mono text-[12px]" style="color: var(--text-secondary);" x-text="(n.user_count||0).toLocaleString()"></td>
+                                    <td class="font-mono text-[12px]" style="color: var(--text-secondary);" x-text="(n.review_count||0).toLocaleString()"></td>
+                                    <td>
+                                        <div class="flex items-center gap-3">
+                                            <div class="progress-thin flex-1">
+                                                <div class="progress-thin-fill" :style="`width:${Math.min(n.percentage * 2, 100)}%`"></div>
+                                            </div>
+                                            <span class="text-[11px] font-mono w-10 text-right" style="color: var(--text-secondary);" x-text="n.percentage + '%'"></span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state -->
+                <div class="card stagger" x-show="natData.length === 0 && natMode !== 'heatmap'">
+                    <div class="py-20 flex flex-col items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: var(--bg-raised); border: 1px solid var(--border-subtle);">
+                            <i data-lucide="globe-2" class="w-5 h-5" style="color: var(--text-muted); stroke-width: 1.5;"></i>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[14px] font-medium mb-1" style="color: var(--text-secondary);">Aucune nationalite identifiee</p>
+                            <p class="text-[12px]" style="color: var(--text-muted);">Les donnees apparaitront apres un scraping complet incluant les reviews.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== EXPORTS ==================== -->
+        <section x-show="page === 'exports'" x-transition.opacity class="px-10 py-10">
+            <div class="max-w-[720px] mx-auto space-y-6">
+
+                <!-- Header -->
+                <div class="stagger">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] mb-2" style="color: var(--text-muted);">Resultats</p>
+                    <h1 class="text-[32px] font-extrabold tracking-tight mb-2" style="color: var(--text-primary);">Exports CSV</h1>
+                    <p class="text-[13px]" style="color: var(--text-muted);">Exportez les classements de nationalites par ville pour analyse et rapport.</p>
+                </div>
+
+                <!-- City rows -->
+                <div class="space-y-3">
+                    <template x-for="c in cities" :key="c.name">
+                        <div class="card p-5 flex items-center justify-between stagger">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0"
+                                     :style="'background:' + c.color + '12; border: 1px solid ' + c.color + '25; color:' + c.color"
+                                     x-text="c.code"></div>
+                                <div>
+                                    <p class="text-[14px] font-semibold" style="color: var(--text-primary);" x-text="c.label"></p>
+                                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">
+                                        <span x-show="c.restaurants > 0" x-text="c.restaurants.toLocaleString() + ' restaurants · ' + c.reviews.toLocaleString() + ' reviews'"></span>
+                                        <span x-show="c.restaurants === 0">Aucune donnee collectee</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <a :href="c.restaurants > 0 ? '/api/export/' + c.name : '#'"
+                               :class="c.restaurants > 0 ? 'btn-ghost' : 'btn-ghost opacity-30 pointer-events-none'"
+                               class="px-4 py-2 text-[12px] font-medium flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5" style="stroke-width: 2;"></i>
+                                Telecharger
+                            </a>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Info note -->
+                <div class="flex items-start gap-3 px-4 py-3 rounded-xl stagger" style="background: var(--bg-raised); border: 1px solid var(--border-subtle);">
+                    <i data-lucide="info" class="w-4 h-4 mt-0.5 flex-shrink-0" style="color: var(--text-muted); stroke-width: 1.8;"></i>
+                    <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
+                        Le fichier CSV contient le classement complet des nationalites des reviewers par ville : code ISO, nom du pays, nombre de reviewers, nombre de reviews et part en pourcentage.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+    function app() {
+        return {
+            page: 'home',
+            nav: [
+                { id: 'home', icon: 'layout-dashboard', label: 'Accueil' },
+                { id: 'scrape', icon: 'arrow-up-right', label: 'Scraping' },
+                { id: 'results', icon: 'table-2', label: 'Resultats' },
+                { id: 'nationalities', icon: 'globe-2', label: 'Nationalites' },
+                { id: 'exports', icon: 'hard-drive-download', label: 'Exports' },
+            ],
+            cities: [
+                { name: 'paris', label: 'Paris', geo: 'g187147', code: 'FR', color: '#60A5FA', restaurants: 0, reviews: 0 },
+                { name: 'barcelone', label: 'Barcelone', geo: 'g187497', code: 'ES', color: '#F97316', restaurants: 0, reviews: 0 },
+                { name: 'tokyo', label: 'Tokyo', geo: 'g298184', code: 'JP', color: '#F43F5E', restaurants: 0, reviews: 0 },
+                { name: 'marrakech', label: 'Marrakech', geo: 'g293734', code: 'MA', color: '#34D399', restaurants: 0, reviews: 0 },
+                { name: 'casablanca', label: 'Casablanca', geo: 'g293732', code: 'MA', color: '#A78BFA', restaurants: 0, reviews: 0 },
+            ],
+            pipeline: [
+                { icon: 'bot', label: 'Crawl4AI', sub: 'Chromium headless', color: '#34D399' },
+                { icon: 'shield-check', label: 'ScraperAPI', sub: 'Proxy residentiel', color: '#FBBF24' },
+                { icon: 'globe', label: 'TripAdvisor', sub: 'HTML 1.5 MB', color: '#60A5FA' },
+                { icon: 'code-2', label: 'lxml', sub: 'Parsing xpath', color: '#C084FC' },
+                { icon: 'map-pin', label: 'pycountry', sub: 'ISO codes', color: '#34D399' },
+                { icon: 'database', label: 'SQLite', sub: '4 tables', color: '#60A5FA' },
+            ],
+            totalStats: { restaurants: 0, reviews: 0, users: 0, coverage: 0 },
+            apiUsage: 0,
+            scrapeConfig: { city: 'paris', limit: 100, reviews: 30, delay: 3 },
+            scraping: false,
+            scrapeResult: null,
+            selectedCity: 'paris',
+            restaurants: [],
+            natMode: 'city',
+            natData: [],
+
+            navigate(id) {
+                this.page = id;
+                this.$nextTick(() => {
+                    lucide.createIcons();
+                    if (id === 'results') this.loadRestaurants();
+                    if (id === 'nationalities') this.loadNationalities();
+                });
+            },
+
+            async init() {
+                await this.loadStats();
+                lucide.createIcons();
+            },
+
+            async loadStats() {
+                try {
+                    const data = await (await fetch('/api/cities')).json();
+                    let tR=0, tRv=0, tU=0, tI=0;
+                    data.forEach(d => {
+                        const c = this.cities.find(c => c.name === d.city);
+                        if (c) { c.restaurants = d.restaurants; c.reviews = d.reviews; }
+                        tR += d.restaurants; tRv += d.reviews; tU += d.users; tI += d.identified;
+                    });
+                    this.totalStats = { restaurants: tR, reviews: tRv, users: tU, coverage: tU > 0 ? (tI/tU*100).toFixed(1) : 0 };
+                } catch(e) {}
+            },
+
+            async startScrape() {
+                this.scraping = true; this.scrapeResult = null;
+                try {
+                    const p = new URLSearchParams({ city: this.scrapeConfig.city, limit: this.scrapeConfig.limit, reviews_per_resto: this.scrapeConfig.reviews, delay: this.scrapeConfig.delay });
+                    this.scrapeResult = await (await fetch('/api/scrape?' + p, { method: 'POST' })).json();
+                    await this.loadStats();
+                } catch(e) { alert('Erreur: ' + e.message); }
+                this.scraping = false;
+                this.$nextTick(() => lucide.createIcons());
+            },
+
+            async loadRestaurants() {
+                try { this.restaurants = await (await fetch('/api/restaurants/' + this.selectedCity)).json(); } catch(e) { this.restaurants = []; }
+            },
+
+            async loadNationalities() {
+                try {
+                    const ep = this.natMode === 'global' ? '/api/nationalities-global' : '/api/nationalities/' + this.selectedCity;
+                    this.natData = await (await fetch(ep)).json();
+                    this.$nextTick(() => this.renderCharts());
+                } catch(e) { this.natData = []; }
+            },
+
+            async loadGlobalNat() { this.natMode = 'global'; await this.loadNationalities(); },
+
+            async loadHeatmap() {
+                this.natMode = 'heatmap';
+                try {
+                    const data = await (await fetch('/api/heatmap')).json();
+                    this.$nextTick(() => {
+                        Plotly.newPlot('chart-heatmap', [{
+                            z: data.values, x: data.countries, y: data.cities, type: 'heatmap',
+                            colorscale: [[0,'#09090B'],[0.5,'#065F46'],[1,'#34D399']],
+                            hovertemplate: '%{y} | %{x}: %{z:.1f}%<extra></extra>',
+                        }], this._layout('Comparatif Nationalites x Villes', { l: 90, b: 40 }), this._plotCfg());
+                    });
+                } catch(e) {}
+            },
+
+            renderCharts() {
+                const top = this.natData.slice(0, 10);
+                if (!top.length) return;
+                const c = top.map((_,i) => { const t=i/(top.length-1||1); return `hsl(${160-t*40}, ${70-t*10}%, ${55+t*10}%)`; });
+
+                Plotly.newPlot('chart-bar', [{
+                    x: top.map(d=>d.country_iso), y: top.map(d=>d.percentage), type: 'bar',
+                    marker: { color: c, line: { width: 0 } },
+                    text: top.map(d=>d.percentage+'%'), textposition: 'outside', textfont: { color: '#A1A1AA', size: 10, family: 'JetBrains Mono' },
+                    hovertemplate: '%{x}: %{y:.1f}%<extra></extra>',
+                }], this._layout('Top 10', { b: 30 }, { gridcolor: 'rgba(255,255,255,0.03)' }), this._plotCfg());
+
+                Plotly.newPlot('chart-pie', [{
+                    labels: top.map(d=>d.country_iso), values: top.map(d=>d.user_count), type: 'pie', hole: 0.5,
+                    marker: { colors: c, line: { color: '#09090B', width: 2 } },
+                    textinfo: 'label+percent', textfont: { color: '#fff', size: 10, family: 'JetBrains Mono' },
+                }], { ...this._layout('Repartition'), showlegend: false }, this._plotCfg());
+            },
+
+            _layout(title, margin, axes) {
+                return {
+                    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+                    font: { color: '#71717A', family: 'Plus Jakarta Sans', size: 11 },
+                    margin: { t: 36, r: 16, l: 36, ...(margin||{}) },
+                    title: { text: title, font: { color: '#FAFAFA', size: 13, family: 'Plus Jakarta Sans' }, x: 0 },
+                    xaxis: { gridcolor: 'rgba(0,0,0,0)', ...(axes||{}) },
+                    yaxis: { gridcolor: 'rgba(255,255,255,0.03)', ...(axes||{}) },
+                };
+            },
+            _plotCfg() { return { responsive: true, displayModeBar: false }; },
+        };
+    }
+    </script>
+</body>
+</html>

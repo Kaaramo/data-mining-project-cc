@@ -1,0 +1,16 @@
+cities:
+  - name: paris
+    country: France
+    ta_geo_id: g187147
+  - name: barcelone
+    country: Spain
+    ta_geo_id: g187497
+  - name: tokyo
+    country: Japan
+    ta_geo_id: g298184
+  - name: marrakech
+    country: Morocco
+    ta_geo_id: g293734
+  - name: casablanca
+    country: Morocco
+    ta_geo_id: g293732

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+data/*.sqlite
+data/*.sqlite-journal
+logs/*.log
+logs/*.log.gz
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+exports/
+charts/

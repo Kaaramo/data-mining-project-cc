@@ -1,0 +1,56 @@
+[tool.poetry]
+name = "scraper"
+version = "0.1.0"
+description = "TripAdvisor multi-city restaurant reviews scraper — ENSA Tetouan Web Mining M242"
+authors = ["ENSA Tetouan Student"]
+readme = "README.md"
+packages = [{include = "scraper"}]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+crawl4ai = "*"
+typer = {extras = ["all"], version = "*"}
+pydantic = "^2"
+pydantic-settings = "*"
+sqlalchemy = {extras = ["asyncio"], version = "^2"}
+aiosqlite = "*"
+alembic = "*"
+pandas = "*"
+pycountry = "*"
+loguru = "*"
+rich = "*"
+python-dotenv = "*"
+pyyaml = "*"
+chardet = "<6"
+lxml = ">=5.3,<6"
+streamlit = "^1.56.0"
+plotly = "^6.7.0"
+fastapi = "^0.136.0"
+uvicorn = "^0.44.0"
+jinja2 = "^3.1.6"
+aiofiles = "^25.1.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+pytest-asyncio = "*"
+ruff = "*"
+black = "*"
+
+[tool.poetry.scripts]
+scraper = "scraper.__main__:app"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
