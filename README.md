@@ -119,6 +119,9 @@ Détails (sources choisies, stratégies d'extraction, résultats) fournis dans l
 
 ---
 
-## Auteur
+## Auteurs
 
-Étudiant ENSA Tétouan — Filière SDBD & IA — 2025-2026.
+- Sylla Karamo
+- Konaté Bachirou
+
+Étudiants ENSA Tétouan - Filière SDBD & IA - 2025/2026.
