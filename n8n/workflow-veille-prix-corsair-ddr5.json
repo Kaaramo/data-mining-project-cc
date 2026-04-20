@@ -1,0 +1,925 @@
+{
+  "name": "Veille Prix — Corsair Vengeance DDR5 32 Go",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "2064da7c-c131-4ece-a7e5-5d6a924e4853",
+      "name": "Déclenchement (toutes les 6h)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1392,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api.scraperapi.com?api_key=TA_CLE_SCRAPERAPI=true&country_code=fr&url=https://www.amazon.fr/dp/B0DPJ96Y4W/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "fr-FR,fr;q=0.9,en-US;q=0.8"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip, deflate, br"
+            },
+            {
+              "name": "Referer",
+              "value": "https://www.google.fr/"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "ea6344e5-52b7-4ae2-832f-a5cd9b05d494",
+      "name": "HTTP — Amazon.fr",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        -752
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "html",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "titre",
+              "cssSelector": "#productTitle"
+            },
+            {
+              "key": "prix",
+              "cssSelector": ".a-offscreen"
+            }
+          ]
+        },
+        "options": {
+          "trimValues": true
+        }
+      },
+      "id": "97467557-3277-4a81-bbac-1419686d464d",
+      "name": "HTML Extract — Amazon.fr",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -704,
+        -752
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "84e55074-1",
+              "name": "site",
+              "value": "Amazon.fr",
+              "type": "string"
+            },
+            {
+              "id": "84e55074-2",
+              "name": "url",
+              "value": "https://www.amazon.fr/dp/B0DPJ96Y4W/",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b6845ac5-60fb-494d-b974-9c6cec145565",
+      "name": "Metadata — Amazon.fr",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -752
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api.scraperapi.com?api_key=TA_CLE_SCRAPERAPI&url=https://www.ldlc.com/fiche/PB00563927.html",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "fr-FR,fr;q=0.9,en-US;q=0.8"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip, deflate, br"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "e6e3349a-8c64-4c28-a6e2-7099142c6da2",
+      "name": "HTTP — LDLC.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        -512
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "html",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "titre",
+              "cssSelector": "h1.title-1"
+            },
+            {
+              "key": "prix",
+              "cssSelector": ".price .price"
+            }
+          ]
+        },
+        "options": {
+          "trimValues": true
+        }
+      },
+      "id": "8d30a992-d433-4a04-8bfe-048f92e9ee20",
+      "name": "HTML Extract — LDLC.com",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -704,
+        -512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b591db50-1",
+              "name": "site",
+              "value": "LDLC.com",
+              "type": "string"
+            },
+            {
+              "id": "b591db50-2",
+              "name": "url",
+              "value": "https://www.ldlc.com/fiche/PB00563927.html",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "14312f6c-1f99-403f-a02e-c8709df306b6",
+      "name": "Metadata — LDLC.com",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -512
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api.scraperapi.com?api_key=TA_CLE_SCRAPERAPI&render=true&url=https://www.cdiscount.com/informatique/memoire-ram/memoire-ram-corsair-vengeance-ddr5-32gb-2x16/f-10716-cor1693116596841.html",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "fr-FR,fr;q=0.9,en-US;q=0.8"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip, deflate, br"
+            },
+            {
+              "name": "Referer",
+              "value": "https://www.google.fr/"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "05035cba-16af-47a1-969f-7cc81b81a4f6",
+      "name": "HTTP — Cdiscount.com",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        -272
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "html",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "titre",
+              "cssSelector": "h1"
+            },
+            {
+              "key": "prix",
+              "cssSelector": "#product-price-tabs-panel0 span"
+            }
+          ]
+        },
+        "options": {
+          "trimValues": true
+        }
+      },
+      "id": "44ee942f-a725-4448-96ac-c8ab261cb4c0",
+      "name": "HTML Extract — Cdiscount.com",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -704,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0afb717d-1",
+              "name": "site",
+              "value": "Cdiscount.com",
+              "type": "string"
+            },
+            {
+              "id": "0afb717d-2",
+              "name": "url",
+              "value": "https://www.cdiscount.com/informatique/memoire-ram/memoire-ram-corsair-vengeance-ddr5-32gb-2x16/f-10716-cor1693116596841.html",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4ef5fb79-613a-4b51-a565-ce29c10d35a5",
+      "name": "Metadata — Cdiscount.com",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api.scraperapi.com?api_key=TA_CLE_SCRAPERAPI&render=true&url=https://www.materiel.net/produit/202307170088.html",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "fr-FR,fr;q=0.9,en-US;q=0.8"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip, deflate, br"
+            },
+            {
+              "name": "Referer",
+              "value": "https://www.google.fr/"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "html"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "1ebe1f5e-3395-4d51-8368-30e4dc4bc573",
+      "name": "HTTP — Materiel.net",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        -16
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.first().json.html;\n\nif (!html || html.length < 500) {\n  return [{ json: { titre: null, prix: null, statut: 'erreur_http' } }];\n}\n\nconst match = html.match(\n  /<script type=\"application\\/ld\\+json\">\\s*(\\{[\\s\\S]*?\"@type\"\\s*:\\s*\"Product\"[\\s\\S]*?})\\s*<\\/script>/\n);\n\nif (!match) {\n  return [{ json: { titre: null, prix: null, statut: 'erreur_parsing' } }];\n}\n\ntry {\n  const data = JSON.parse(match[1]);\n  return [{\n    json: {\n      titre:  data.name || null,\n      prix:   data.offers?.price ? parseFloat(data.offers.price) : null,\n      statut: data.offers?.availability?.includes('OutOfStock') ? 'indisponible' : 'disponible'\n    }\n  }];\n} catch(e) {\n  return [{ json: { titre: null, prix: null, statut: 'erreur_json' } }];\n}"
+      },
+      "id": "60eab61e-ae2f-4b8f-a392-1c4ea0e09a41",
+      "name": "Code JSON-LD — Materiel.net",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -704,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5daabb14-1",
+              "name": "site",
+              "value": "Materiel.net",
+              "type": "string"
+            },
+            {
+              "id": "5daabb14-2",
+              "name": "url",
+              "value": "https://www.materiel.net/produit/202307170088.html",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b325acde-907e-4472-be82-388040cb1dda",
+      "name": "Metadata — Materiel.net",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -16
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "84910ca0-2e1f-411f-b1c3-af452a6067b1",
+      "name": "Merge — Amazon + LDLC",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -48,
+        -640
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e2bd1ece-4cd0-4a63-9821-f3c4bea489d7",
+      "name": "Merge — Cdiscount + Materiel",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -48,
+        -144
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4ecb1b7c-88b0-4915-a228-41ac31e89229",
+      "name": "Merge — Final",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        352,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const d = item.json;\n\n  // Si le prix est déjà un nombre (JSON-LD Materiel.net), on le garde\n  if (typeof d.prix === 'number') {\n    return {\n      json: {\n        site:            d.site    || 'Inconnu',\n        url:             d.url     || '',\n        titre:           (d.titre  || '').trim().replace(/\\s+/g, ' ').substring(0, 150),\n        prix_brut:       String(d.prix),\n        prix:            d.prix,\n        devise:          'EUR',\n        date_extraction: new Date().toISOString().replace('T', ' ').substring(0, 19),\n        statut:          d.statut || 'disponible'\n      }\n    };\n  }\n\n  let prixStr = (d.prix || '').toString();\n\n  // Cas \"596€95\" — € utilisé comme séparateur décimal\n  prixStr = prixStr.replace(/(\\d+)\\s*€\\s*(\\d+)/g, '$1.$2');\n\n  // Nettoyage standard\n  prixStr = prixStr\n    .replace(/\\xa0/g, '')\n    .replace(/\\s/g, '')\n    .replace('€', '')\n    .trim();\n\n  // \"1.099,99\" → point milliers + virgule décimal\n  if (prixStr.indexOf(',') !== -1 && prixStr.indexOf('.') !== -1) {\n    prixStr = prixStr.replace(/\\./g, '').replace(',', '.');\n  } else {\n    prixStr = prixStr.replace(',', '.');\n  }\n\n  prixStr = prixStr.replace(/[^\\d.]/g, '');\n\n  const prix = parseFloat(prixStr) || null;\n\n  return {\n    json: {\n      site:            d.site    || 'Inconnu',\n      url:             d.url     || '',\n      titre:           (d.titre  || '').trim().replace(/\\s+/g, ' ').substring(0, 150),\n      prix_brut:       d.prix    || '',\n      prix:            prix,\n      devise:          'EUR',\n      date_extraction: new Date().toISOString().replace('T', ' ').substring(0, 19),\n      statut:          prix !== null ? (d.statut || 'disponible') : 'indisponible'\n    }\n  };\n});"
+      },
+      "id": "389da93b-5426-4f96-be9e-19c439cbc466",
+      "name": "Normaliser les prix",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qxraIWoDY4jTA0VufYf7yvFJxDhW_rKb6j87aDZvTcY",
+          "mode": "list",
+          "cachedResultName": "Data-scrapin-veuille-prix",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qxraIWoDY4jTA0VufYf7yvFJxDhW_rKb6j87aDZvTcY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qxraIWoDY4jTA0VufYf7yvFJxDhW_rKb6j87aDZvTcY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "site",
+              "displayName": "site",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "titre",
+              "displayName": "titre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prix_brut",
+              "displayName": "prix_brut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prix",
+              "displayName": "prix",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "devise",
+              "displayName": "devise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date_extraction",
+              "displayName": "date_extraction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "cd2f063f-64e3-4a94-a63d-634903ca3afb",
+      "name": "Google Sheets — Enregistrer",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        800,
+        -512
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jgOcBCf2ZnmoT94i",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst available = items.filter(i => i.json.prix !== null && typeof i.json.prix === 'number');\nconst prixMin   = available.length > 0 ? Math.min(...available.map(i => i.json.prix)) : null;\nconst bestSite  = available.find(i => i.json.prix === prixMin);\n\nconst date = new Date().toLocaleDateString('fr-FR', {\n  day: '2-digit', month: '2-digit', year: 'numeric',\n  hour: '2-digit', minute: '2-digit'\n});\n\nconst rows = items.map(item => {\n  const d      = item.json;\n  const isBest = d.prix !== null && d.prix === prixMin;\n  const prxStr = d.prix !== null ? d.prix.toFixed(2) + '&nbsp;€' : '<em style=\"color:#999\">N/A</em>';\n  const rowBg  = isBest ? 'background:#e8f5e9;' : (d.statut !== 'disponible' ? 'background:#fafafa;color:#aaa;' : '');\n  const boldPx = isBest ? 'font-weight:700;color:#1b5e20;' : '';\n  return `<tr style=\"${rowBg}\">\n    <td style=\"padding:10px 14px;border-bottom:1px solid #eee;font-weight:600\">${d.site}</td>\n    <td style=\"padding:10px 14px;border-bottom:1px solid #eee;font-size:12px;color:#555\">${(d.titre||'').substring(0,55)}…</td>\n    <td style=\"padding:10px 14px;border-bottom:1px solid #eee;${boldPx}\">${prxStr}${isBest ? ' ✅' : ''}</td>\n    <td style=\"padding:10px 14px;border-bottom:1px solid #eee;font-size:12px\">${d.statut}</td>\n    <td style=\"padding:10px 14px;border-bottom:1px solid #eee;font-size:11px\"><a href=\"${d.url}\" style=\"color:#1565c0\">Voir</a></td>\n  </tr>`;\n}).join('');\n\nconst bestBlock = prixMin !== null ? `\n  <div style=\"background:#e8f5e9;border-left:4px solid #2e7d32;padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:20px\">\n    <span style=\"font-size:13px;color:#555\">Meilleur prix actuel</span><br>\n    <span style=\"font-size:24px;font-weight:700;color:#1b5e20\">${prixMin.toFixed(2)}&nbsp;€</span>\n    <span style=\"font-size:13px;color:#555\"> sur <strong>${bestSite.json.site}</strong></span>\n  </div>` : `\n  <div style=\"background:#fff3e0;border-left:4px solid #ef6c00;padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:20px\">\n    <strong style=\"color:#e65100\">Aucun prix récupéré</strong> — vérifier les sélecteurs CSS ou les protections anti-scraping.\n  </div>`;\n\nconst emailBody = `<!DOCTYPE html>\n<html><body style=\"margin:0;padding:20px;font-family:Arial,sans-serif;background:#f5f5f5\">\n<div style=\"max-width:640px;margin:0 auto;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)\">\n  <div style=\"background:#1a237e;padding:22px 28px\">\n    <h2 style=\"margin:0;color:#fff;font-size:18px\">Rapport de veille prix</h2>\n    <p style=\"margin:4px 0 0;color:#9fa8da;font-size:13px\">Corsair Vengeance DDR5 32 Go — 6000 MHz CL30</p>\n  </div>\n  <div style=\"padding:24px 28px\">\n    <p style=\"color:#777;font-size:13px;margin-top:0\">Extraction du : <strong>${date}</strong> · ${items.length} source(s) interrogée(s)</p>\n    ${bestBlock}\n    <table style=\"width:100%;border-collapse:collapse;font-size:14px\">\n      <thead>\n        <tr style=\"background:#1565c0;color:#fff\">\n          <th style=\"padding:10px 14px;text-align:left\">Site</th>\n          <th style=\"padding:10px 14px;text-align:left\">Produit</th>\n          <th style=\"padding:10px 14px;text-align:left\">Prix</th>\n          <th style=\"padding:10px 14px;text-align:left\">Statut</th>\n          <th style=\"padding:10px 14px;text-align:left\">Lien</th>\n        </tr>\n      </thead>\n      <tbody>${rows}</tbody>\n    </table>\n    <p style=\"color:#bbb;font-size:11px;margin-bottom:0;margin-top:20px;border-top:1px solid #eee;padding-top:12px\">\n      Workflow n8n — Projet Web Mining M242 — ENSA Tétouan\n    </p>\n  </div>\n</div>\n</body></html>`;\n\nreturn [{ json: { emailBody, prixMin, bestSite: bestSite ? bestSite.json.site : null, nbSources: items.length } }];"
+      },
+      "id": "5863d751-f683-4aa9-8d47-932e75d721fe",
+      "name": "Compiler email récapitulatif",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "bachirouk14@gmail.com",
+        "subject": "=[Veille Prix] Corsair DDR5 — {{ $json.prixMin ? $json.prixMin.toFixed(2) + ' €' : 'N/A' }} — {{ new Date().toLocaleDateString('fr-FR') }}",
+        "message": "={{ $json.emailBody }}",
+        "options": {}
+      },
+      "id": "3219c736-f09f-4cd0-b65e-368e6360ce14",
+      "name": "Gmail — Envoyer rapport",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        -384
+      ],
+      "webhookId": "7f9a1315-ee08-449f-a6fa-45f28566caa6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wonLqBiYkn5skyxe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Veille Prix — Corsair Vengeance DDR5 32 Go\n**Projet Web Mining M242 — ENSA Tétouan — 2025-2026**\n\n---\n\n## Architecture — 4 phases\n\n**Phase 1 — Déclenchement**\n- Schedule Trigger toutes les 6 heures\n\n**Phase 2 — Collecte (4 branches parallèles)**\n- Ordre obligatoire : HTTP Request → Extract → Set metadata → Merge\n- Chaque branche ajoute site + url via le nœud Set\n\n**Phase 3 — Fusion & Normalisation**\n- Merge 1 : Amazon + LDLC\n- Merge 2 : Cdiscount + Materiel.net\n- Merge Final : les deux groupes (4 items)\n- Code Normaliser : nettoie et uniformise les prix\n\n**Phase 4 — Sortie**\n- Google Sheets : une ligne par source par exécution\n- Code Email : rapport HTML avec meilleur prix\n- Gmail : envoi automatique\n\n---\n\n## Sources\n\n| Site | Extraction | ScraperAPI |\n|------|-----------|------------|\n| Amazon.fr | HTML Extract | render=true |\n| LDLC.com | HTML Extract | sans render |\n| Cdiscount | HTML Extract | render=true |\n| Materiel.net | Code JSON-LD | render=true |\n\n---\n\n## Sélecteurs CSS\n\n| Site | Titre | Prix |\n|------|-------|------|\n| Amazon | #productTitle | .a-offscreen |\n| LDLC | h1.title-1 | .price .price |\n| Cdiscount | h1 | #product-price-tabs-panel0 span |\n| Materiel.net | JSON-LD | JSON-LD |\n\n---\n\n## Erreurs fréquentes\n\n- ECONNREFUSED → IP blacklistée, attendre 15 min\n- Connection aborted → ajouter &premium=true\n- Prix = null → sélecteur CSS obsolète, vérifier F12\n- Site = Inconnu → Set metadata branché après Merge\n\n---\n\n## ⚠️ Avant activation\n1. Remplacer TA_CLE_SCRAPERAPI dans chaque HTTP Request\n2. Vérifier les credentials Google Sheets et Gmail\n3. Tester chaque branche individuellement (Execute step)",
+        "height": 1124,
+        "width": 600,
+        "color": 5
+      },
+      "id": "29702aa7-5c0d-4ea3-b662-c6262341eb16",
+      "name": "Documentation workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        -864
+      ]
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 1136,
+        "width": 2720,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1392,
+        -880
+      ],
+      "typeVersion": 1,
+      "id": "90180126-418f-4df5-a432-f5454b285b23",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Déclenchement (toutes les 6h)": {
+      "main": [
+        [
+          {
+            "node": "HTTP — Amazon.fr",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP — LDLC.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP — Cdiscount.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP — Materiel.net",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Amazon.fr": {
+      "main": [
+        [
+          {
+            "node": "HTML Extract — Amazon.fr",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Extract — Amazon.fr": {
+      "main": [
+        [
+          {
+            "node": "Metadata — Amazon.fr",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata — Amazon.fr": {
+      "main": [
+        [
+          {
+            "node": "Merge — Amazon + LDLC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — LDLC.com": {
+      "main": [
+        [
+          {
+            "node": "HTML Extract — LDLC.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Extract — LDLC.com": {
+      "main": [
+        [
+          {
+            "node": "Metadata — LDLC.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata — LDLC.com": {
+      "main": [
+        [
+          {
+            "node": "Merge — Amazon + LDLC",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP — Cdiscount.com": {
+      "main": [
+        [
+          {
+            "node": "HTML Extract — Cdiscount.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Extract — Cdiscount.com": {
+      "main": [
+        [
+          {
+            "node": "Metadata — Cdiscount.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata — Cdiscount.com": {
+      "main": [
+        [
+          {
+            "node": "Merge — Cdiscount + Materiel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP — Materiel.net": {
+      "main": [
+        [
+          {
+            "node": "Code JSON-LD — Materiel.net",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code JSON-LD — Materiel.net": {
+      "main": [
+        [
+          {
+            "node": "Metadata — Materiel.net",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata — Materiel.net": {
+      "main": [
+        [
+          {
+            "node": "Merge — Cdiscount + Materiel",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge — Amazon + LDLC": {
+      "main": [
+        [
+          {
+            "node": "Merge — Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge — Cdiscount + Materiel": {
+      "main": [
+        [
+          {
+            "node": "Merge — Final",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge — Final": {
+      "main": [
+        [
+          {
+            "node": "Normaliser les prix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser les prix": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets — Enregistrer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets — Enregistrer": {
+      "main": [
+        [
+          {
+            "node": "Compiler email récapitulatif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compiler email récapitulatif": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Envoyer rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "3893a5f8-5825-4799-984f-7a61c4fa7a49",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "20af0ce72f96e34965c641f954080df5ba9596e0030d78d41f6813216285295d"
+  },
+  "id": "5mZfe42UCKvBUSKRAVwkn",
+  "tags": []
+}

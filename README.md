@@ -22,6 +22,8 @@ Deux exercices de web scraping et d'automatisation de collecte de données :
 │   ├── static/        # Frontend léger
 │   ├── tests/         # Tests pytest
 │   └── pyproject.toml # Dépendances Poetry
+├── n8n/               # Workflows n8n exportés (Exercice 2)
+│   └── workflow-veille-prix-corsair-ddr5.json
 └── README.md
 ```
 
@@ -99,6 +101,19 @@ poetry run uvicorn server:app --reload
 ## Exercice 2 — Workflow n8n multi-sources
 
 Robot de veille automatisé construit sous [n8n](https://n8n.io) qui récupère périodiquement titres et prix d'un produit cible sur 4 sites différents, normalise les données dans un format unifié et les pousse vers Google Sheets ou par email.
+
+### Workflow n8n
+
+Produit suivi : **Corsair Vengeance DDR5 32 Go (2×16 Go) 6000 MHz CL30**.
+
+L'export JSON du workflow est disponible dans [n8n/workflow-veille-prix-corsair-ddr5.json](n8n/workflow-veille-prix-corsair-ddr5.json).
+
+**Import dans n8n :**
+
+1. Ouvrir n8n → **Workflows** → **Import from File**.
+2. Sélectionner `n8n/workflow-veille-prix-corsair-ddr5.json`.
+3. Configurer les credentials requis (Google Sheets / SMTP selon les nœuds utilisés).
+4. Activer le workflow pour démarrer la collecte planifiée.
 
 Détails (sources choisies, stratégies d'extraction, résultats) fournis dans le rapport remis à l'encadrant.
 
