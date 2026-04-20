@@ -22,9 +22,6 @@ Deux exercices de web scraping et d'automatisation de collecte de données :
 │   ├── static/        # Frontend léger
 │   ├── tests/         # Tests pytest
 │   └── pyproject.toml # Dépendances Poetry
-├── rapports/          # Rapports finaux remis à l'encadrant
-│   ├── Rapport-Exercice1-TripAdvisor.docx
-│   └── Rapport-Exercice2-n8n.pdf
 └── README.md
 ```
 
@@ -103,13 +100,7 @@ poetry run uvicorn server:app --reload
 
 Robot de veille automatisé construit sous [n8n](https://n8n.io) qui récupère périodiquement titres et prix d'un produit cible sur 4 sites différents, normalise les données dans un format unifié et les pousse vers Google Sheets ou par email.
 
-Détails complets (sources choisies, stratégies d'extraction, résultats) dans `rapports/Rapport-Exercice2-n8n.pdf`.
-
----
-
-## Rapports
-
-Les livrables finaux (rapports détaillés des deux exercices) sont dans [rapports/](rapports/).
+Détails (sources choisies, stratégies d'extraction, résultats) fournis dans le rapport remis à l'encadrant.
 
 ---
 
