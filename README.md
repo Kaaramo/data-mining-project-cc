@@ -17,9 +17,8 @@ Deux exercices de web scraping et d'automatisation de collecte de données :
 ├── code/              # Scraper Python (Exercice 1)
 │   ├── scraper/       # Package principal (crawlers, parsers, services, utils)
 │   ├── alembic/       # Migrations SQLite
-│   ├── app.py         # Interface Streamlit
-│   ├── server.py      # API FastAPI
-│   ├── static/        # Frontend léger
+│   ├── server.py      # API FastAPI + dashboard HTML
+│   ├── static/        # Dashboard HTML/JS (front)
 │   ├── tests/         # Tests pytest
 │   └── pyproject.toml # Dépendances Poetry
 ├── n8n/               # Workflows n8n exportés (Exercice 2)
@@ -43,7 +42,7 @@ Extraction automatisée des reviews et nationalités des clients des top 500 res
 | Persistance | SQLAlchemy async + SQLite (aiosqlite) |
 | Migrations | Alembic |
 | Normalisation pays | pycountry |
-| UI | Streamlit + Plotly (dashboard), FastAPI (API) |
+| UI | Dashboard HTML/JS servi par FastAPI |
 | Logs | Loguru |
 
 ### Pipeline (3 phases)
@@ -89,12 +88,11 @@ Villes supportées : `paris`, `barcelona`, `tokyo`, `marrakech`, `casablanca` (c
 ### Dashboard & API
 
 ```bash
-# Dashboard Streamlit
-poetry run streamlit run app.py
-
-# API FastAPI
+# Lance le backend FastAPI qui sert aussi le dashboard HTML
 poetry run uvicorn server:app --reload
 ```
+
+Puis ouvrir **http://127.0.0.1:8000/** pour accéder au dashboard, et **http://127.0.0.1:8000/docs** pour la documentation Swagger de l'API.
 
 ---
 
